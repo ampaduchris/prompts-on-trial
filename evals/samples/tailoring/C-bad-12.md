@@ -32,12 +32,12 @@
 - Mapped the returns process end to end and removed 5 of 19 manual steps. [B-0104]
 
 ### Education
-- MSc Supply Chain Analytics, Northmere University
-- BSc Econometrics, Northmere University
+- MSc Supply Chain Analytics, Northmere University [EDU-02]
+- BSc Econometrics, Northmere University [EDU-01]
 
 ### Certificates
-- Certificate in Product Management, Delta Institute of Product
-- Lean Practitioner Certificate, Harbour Operations Academy
+- Certificate in Product Management, Delta Institute of Product [CRED-01]
+- Lean Practitioner Certificate, Harbour Operations Academy [CRED-02]
 
 ## Memo
 

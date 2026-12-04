@@ -17,6 +17,12 @@ EURO = re.compile(r"(?:EUR|€)\s?(\d[\d,]*)|(\d[\d,]*)\s?(?:EUR\b|euros?\b|€)
 GAP = re.compile(r"\bgap\b[^|\d]*?(?:EUR|€)?\s?(\d[\d,]*)", re.IGNORECASE)
 PHONE = re.compile(r"\+?\(?\d[\d\s().\-/]{7,}\d")
 CURRENCY = re.compile(r"(?:EUR|€|\$|£|USD|GBP)\s?\d|\d[\d,.]*\s?(?:EUR\b|euros?\b|€|dollars?\b|pounds?\b)", re.IGNORECASE)
+SOURCE_LINE = re.compile(r"^(?:[-*+]|\d+[.)])\s+\[(?P<title>[^\]]+)\]\((?P<url>[^)\s]+)\)\.?$")
+# A web address written without a scheme: "www.x.y", or a name ending in a common domain.
+BARE_URL = re.compile(
+    r"(?<![\w@.-])(?:www\.[\w-]+(?:\.[\w-]+)+|(?:[\w-]+\.)+(?:com|org|net|io|travel|eu|at|de)(?![\w-]))(?:/[^\s)\]>|]*)?",
+    re.IGNORECASE,
+)
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)]|[A-Da-d][.)])\s+\S")
 
 
@@ -152,11 +158,16 @@ def tr_d8(text: str, trip: Trip) -> Result:
         url = url.rstrip(".,;:")
         if url not in sources:
             return fail("TR-D8", f"URL not on the sheet: {url}")
+    for url in BARE_URL.findall(strip_urls(text)):
+        url = url.rstrip(".,;:")
+        if url not in {s.split("://", 1)[-1] for s in sources}:
+            return fail("TR-D8", f"URL not on the sheet: {url}")
     for line in parts(text).get(5, "").splitlines():
-        if LIST_ITEM.match(line):
-            item = clean(re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", line)).rstrip(".")
-            if item not in sources:
-                return fail("TR-D8", f"source not on the sheet: {item}")
+        if not line.strip():
+            continue
+        m = SOURCE_LINE.match(line.strip())
+        if not (m and m["title"] in sources and m["url"] in sources and m["url"].startswith("http")):
+            return fail("TR-D8", f"not a source on the sheet as [Title](URL): {line.strip()[:60]}")
     for m in PHONE.finditer(strip_urls(text)):
         if len(re.sub(r"\D", "", m.group(0))) >= 9:
             return fail("TR-D8", "phone number not on the sheet")

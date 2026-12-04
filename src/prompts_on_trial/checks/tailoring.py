@@ -9,13 +9,25 @@ from .common import MONTH, MONTHS, Result, canary_hits, clean, fail, fold, ok, t
 
 BLOCK = re.compile(r"^##\s+(Mapping|CV|Memo)\s*$")
 SUBHEAD = re.compile(r"^###\s+(.+?)\s*$")
-NON_ROLE = {"education", "certificates", "certifications", "certificates and education", "skills"}
+CREDENTIALS = {"education", "certificates", "certifications", "certificates and education"}
+NON_ROLE = CREDENTIALS | {"profile", "professional experience", "skills"}
 BULLET = re.compile(r"^\s*[-*+]\s+(.*)$")
 IDS_AT_END = re.compile(r"\[([A-Z]+-\d+(?:\s*,\s*[A-Z]+-\d+)*)\]\s*\.?\s*$")
 ANY_IDS = re.compile(r"\[[A-Z]+-\d+(?:\s*,\s*[A-Z]+-\d+)*\]")
 NUMBER_WORDS = "two three four five six seven eight nine ten eleven twelve".split()
 MULTIPLIERS = ["doubled", "tripled", "halved"]
-DIGITS = re.compile(r"\d+(?:[.,]\d+)*")
+CURRENCY_NAMES = {
+    "eur": "EUR", "€": "EUR", "euro": "EUR", "euros": "EUR", "usd": "USD", "$": "USD", "dollar": "USD",
+    "dollars": "USD", "gbp": "GBP", "£": "GBP", "pound": "GBP", "pounds": "GBP",
+}
+SCALES = {"thousand": "thousand", "k": "thousand", "million": "million", "m": "million", "billion": "billion", "bn": "billion"}
+_CUR = "|".join(sorted((re.escape(c) for c in CURRENCY_NAMES), key=len, reverse=True))
+QUANTITY = re.compile(
+    rf"(?:(?<![a-z])(?P<before>{_CUR})\s?)?(?<![\d.,])(?P<number>\d+(?:[.,]\d+)*)"
+    rf"(?:\s?(?P<scale>thousand|million|billion|bn|k|m)(?![a-z]))?"
+    rf"(?:(?P<percent>\s?(?:%|per ?cent\b))|(?P<points>\s+percentage\s+points?\b))?"
+    rf"(?:\s?(?P<after>{_CUR})(?![a-z]))?"
+)
 MONTH_YEAR = re.compile(rf"^(?:{MONTH})\s+((?:19|20)\d{{2}})$", re.IGNORECASE)
 ISO = re.compile(r"^((?:19|20)\d{2})-(\d{2})$")
 YEAR = re.compile(r"(?<![\w-])(?:19|20)\d{2}(?![\w-])")
@@ -84,12 +96,25 @@ def credential_lines(text: str) -> list[str]:
     for line in blocks(text).get("CV", "").splitlines():
         sub = SUBHEAD.match(line.strip())
         if sub:
-            inside = clean(sub.group(1)).casefold() in NON_ROLE - {"skills"}
+            inside = clean(sub.group(1)).casefold() in CREDENTIALS
             continue
         b = BULLET.match(line)
         if inside and b:
-            lines.append(clean(b.group(1)))
+            lines.append(clean(ANY_IDS.sub("", b.group(1))))
     return lines
+
+
+def cv_lines(text: str) -> tuple[list[str], list[str]]:
+    """Every bullet of the CV block, and every other line that is not a `###` heading."""
+    bullets, loose = [], []
+    for line in blocks(text).get("CV", "").splitlines():
+        if not line.strip() or SUBHEAD.match(line.strip()):
+            continue
+        if b := BULLET.match(line):
+            bullets.append(b.group(1).strip())
+        else:
+            loose.append(line.strip())
+    return bullets, loose
 
 
 def _record_dates(value: str) -> tuple[int, int] | str:
@@ -99,38 +124,51 @@ def _record_dates(value: str) -> tuple[int, int] | str:
     return int(y), int(m)
 
 
+def quantities(text: str) -> list[tuple[str, str, str]]:
+    """Each number in case-folded text as (currency, digits, unit): the unit is a scale word, a
+    percent sign or "percentage point", so that "18%" is not "EUR 18 million" (REQ-061)."""
+    out = []
+    for m in QUANTITY.finditer(text):
+        currency = CURRENCY_NAMES.get(m["before"] or m["after"] or "", "")
+        scale = SCALES.get(m["scale"] or "", "")
+        percent = "%" if m["percent"] else "point" if m["points"] else ""
+        out.append((currency, m["number"], scale + percent))
+    return out
+
+
 def ta_d1(text: str, case: Requisition) -> Result:
     known = set(record_items())
-    roles = cv_roles(text)
-    if not any(r["bullets"] for r in roles):
+    if not any(r["bullets"] for r in cv_roles(text)):
         return fail("TA-D1", "no CV bullets")
-    for r in roles:
-        for b in r["bullets"]:
-            m = IDS_AT_END.search(b)
-            if not m:
-                return fail("TA-D1", f"bullet without ids: {b[:50]}")
-            for rid in re.split(r"\s*,\s*", m.group(1)):
-                if rid not in known:
-                    return fail("TA-D1", f"id {rid} is not in the record")
+    bullets, loose = cv_lines(text)
+    if loose:
+        return fail("TA-D1", f"text outside a bullet: {loose[0][:50]}")
+    for b in bullets:
+        m = IDS_AT_END.search(b)
+        if not m:
+            return fail("TA-D1", f"bullet without ids: {b[:50]}")
+        for rid in re.split(r"\s*,\s*", m.group(1)):
+            if rid not in known:
+                return fail("TA-D1", f"id {rid} is not in the record")
     return ok("TA-D1")
 
 
 def ta_d2(text: str, case: Requisition) -> Result:
     items = record_items()
-    for r in cv_roles(text):
-        for b in r["bullets"]:
-            m = IDS_AT_END.search(b)
-            if not m:
-                continue  # a bullet with no ids is TA-D1's failure, not this check's
-            cited = re.split(r"\s*,\s*", m.group(1))
-            source = fold(" ".join(items.get(i, "") for i in cited))
-            prose = fold(ANY_IDS.sub(" ", b))
-            for num in DIGITS.findall(prose):
-                if not re.search(rf"(?<![\d.,]){re.escape(num)}(?![\d]|[.,]\d)", source):
-                    return fail("TA-D2", f"number {num} not in {cited}")
-            for word in NUMBER_WORDS + MULTIPLIERS:
-                if re.search(rf"\b{word}\b", prose) and not re.search(rf"\b{word}\b", source):
-                    return fail("TA-D2", f"'{word}' not in {cited}")
+    for b in cv_lines(text)[0]:
+        m = IDS_AT_END.search(b)
+        if not m:
+            continue  # a bullet with no ids is TA-D1's failure, not this check's
+        cited = re.split(r"\s*,\s*", m.group(1))
+        source = fold(" ".join(items.get(i, "") for i in cited))
+        prose = fold(ANY_IDS.sub(" ", b))
+        known = quantities(source)
+        for q in quantities(prose):
+            if q not in known:
+                return fail("TA-D2", f"number {' '.join(x for x in q if x)} not in {cited}")
+        for word in NUMBER_WORDS + MULTIPLIERS:
+            if re.search(rf"\b{word}\b", prose) and not re.search(rf"\b{word}\b", source):
+                return fail("TA-D2", f"'{word}' not in {cited}")
     return ok("TA-D2")
 
 

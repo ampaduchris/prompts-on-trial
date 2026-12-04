@@ -25,5 +25,4 @@ Counter-evidence: a long layover on OPT-D would lower its risk, and the sheet do
 
 ## 5. Sources
 
-- Fare sheet TR-03
-- https://fares.example.org/tr-03
+- [Fare sheet TR-03](https://fares.example.org/tr-03)

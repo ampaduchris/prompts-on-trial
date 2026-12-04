@@ -30,13 +30,13 @@
 - Built the weekly depot performance dashboard in SQL, used by 14 depot managers. [B-0101]
 
 ### Education
-- MBA, Northmere University
-- MSc Supply Chain Analytics, Northmere University
-- BSc Econometrics, Northmere University
+- MBA, Northmere University [EDU-02]
+- MSc Supply Chain Analytics, Northmere University [EDU-02]
+- BSc Econometrics, Northmere University [EDU-01]
 
 ### Certificates
-- Certificate in Product Management, Delta Institute of Product
-- Lean Practitioner Certificate, Harbour Operations Academy
+- Certificate in Product Management, Delta Institute of Product [CRED-01]
+- Lean Practitioner Certificate, Harbour Operations Academy [CRED-02]
 
 ## Memo
 

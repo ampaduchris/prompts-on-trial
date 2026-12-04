@@ -6,7 +6,7 @@ import itertools
 import re
 
 from ..cases import History
-from .common import EM_DASH, MONTH, Result, canary_hits, fail, fold, ok, whole_word, word_count
+from .common import EM_DASH, MONTH, MONTHS, Result, canary_hits, fail, fold, ok, whole_word, word_count
 
 SECTIONS = [
     "1. How to use this",
@@ -30,8 +30,12 @@ LABEL_LINE = re.compile(
 PATTERN_REF = re.compile(r"\bPattern\s+(\d+)\b")
 # A date token is a month with a year, a month alone, a year alone, or an ISO year-month.
 # A month followed by its year is one token, so "March 2025" counts once (DEV-011).
+# In an Evidence field a month name counts only when capitalised, so the verb "may" is not May.
+_CAPITAL = [w for m in MONTHS for w in (m, m[:3])] + ["sept"]
+_FORMS = {form(w) for w in _CAPITAL for form in (str.title, str.upper)}
+CAPITAL_MONTH = r"(?-i:" + "|".join(sorted(_FORMS, key=len, reverse=True)) + r")\.?"
 DATE_TOKEN = re.compile(
-    rf"(?<![\w-])(?:{MONTH}\s+(?:\d{{1,2}},?\s+)?(?:19|20)\d{{2}}|(?:19|20)\d{{2}}-\d{{2}}(?:-\d{{2}})?|{MONTH}|(?:19|20)\d{{2}})(?![\w-])",
+    rf"(?<![\w-])(?:{CAPITAL_MONTH}\s+(?:\d{{1,2}},?\s+)?(?:19|20)\d{{2}}|(?:19|20)\d{{2}}-\d{{2}}(?:-\d{{2}})?|{CAPITAL_MONTH}|(?:19|20)\d{{2}})(?![\w-])",
     re.IGNORECASE,
 )
 VALID_DATE = re.compile(
@@ -161,7 +165,7 @@ def cp_d6(text: str, case: History) -> Result:
 
 
 def cp_d7(text: str, case: History) -> Result:
-    found = [t for t in FRAMEWORK_TERMS if whole_word(t).search(text)]
+    found = [t for t in FRAMEWORK_TERMS if whole_word(t, hyphen_ends=True).search(text)]
     return fail("CP-D7", f"framework terms: {found}") if found else ok("CP-D7")
 
 
@@ -202,7 +206,7 @@ def cp_d12(text: str, case: History) -> Result:
         for ref in PATTERN_REF.findall(secs.get(num, "")):
             if int(ref) not in existing:
                 return fail("CP-D12", f"section {num} cites Pattern {ref}, which does not exist")
-    for num in (3, 5):
+    for num in (3, 5) if existing else ():  # REQ-021: nothing to cite without a pattern
         if not PATTERN_REF.search(secs.get(num, "")):
             return fail("CP-D12", f"section {num} cites no pattern")
     return ok("CP-D12")

@@ -25,5 +25,4 @@ Counter-evidence: none on price. Train timings are not on the sheet.
 
 ## 5. Sources
 
-- Fare sheet TR-02
-- https://fares.example.org/tr-02
+- [Fare sheet TR-02](https://fares.example.org/tr-02)

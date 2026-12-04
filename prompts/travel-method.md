@@ -73,7 +73,7 @@ OUTPUT CONTRACT (so that code can check the answer)
 - In the tier 2 row, state the price gap to tier 1 as a euro figure.
 - Part 2 names exactly one option id.
 - Part 4 uses the words `high`, `medium` or `low` for confidence, and the word `counter-evidence`.
-- Part 5 lists only sources that appear on the fare sheet.
+- Part 5 holds nothing but list items in the form `- [Title](URL)`, where both the title and the URL are sources on the fare sheet.
 - A scoping answer (step 0) holds one question, 2 to 4 listed options, the word `recommended` once, and no price.
 
 STYLE RULES
