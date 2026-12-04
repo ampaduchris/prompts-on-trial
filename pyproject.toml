@@ -1,6 +1,6 @@
 [project]
 name = "prompts-on-trial"
-version = "0.1.0"
+version = "1.0.0"
 description = "Prompts treated as code: each ships with eval cases and checks proved able to fail."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -23,7 +23,17 @@ dev = ["pytest>=8"]
 evals = [
     "inspect-ai>=0.3.292",
 ]
+mutation = [
+    "mutmut>=3",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["req(id): the requirement id this test proves (REQ-###)"]
+
+[tool.mutmut]
+# Mutate the deterministic checkers only (REQ-113).
+source_paths = ["src/"]
+only_mutate = ["src/prompts_on_trial/checks/*.py"]
+also_copy = ["evals", "fixtures", "prompts", "docs", "scripts", ".github", "README.md", "portfolio.yml"]
+pytest_add_cli_args_test_selection = ["tests/test_checks.py", "tests/test_samples.py"]

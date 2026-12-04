@@ -32,6 +32,18 @@ Live search. The travel prompt tells the model to pull live fares. The evals rep
 
 Also not covered by the eight trips: rail, bus, ferry, car hire, interline tickets, booking-window dates and error fares.
 
+What is not claimed. The README carries the same table.
+
+| Limit | What it means |
+| --- | --- |
+| No model has been run | Real-model performance and real judge quality are NOT VERIFIED. |
+| Live search is NOT VERIFIED | The travel prompt tells a model to pull live fares. The evals use a synthetic fare sheet instead. |
+| An empty answer passes many checks | "No answer." passes 133 of 248 deterministic checks over the 22 inputs (measured 4 December 2026). Read a baseline against that floor. |
+| The judge gate is one-sided | It proves that a judge can say no. It does not prove that a judge can say yes. |
+| Checks read text, not meaning | The known gaps are listed in DEV-023. |
+| One author for test and answer | Every input, expected output, known-bad output and judgement rule was written by a model, the same model that wrote the checks. |
+| Narrow travel coverage | Rail, bus, ferry, car hire, interline tickets, booking-window dates and error fares are in the prompt's scope and outside the eight test trips. |
+
 ## 2. Conventions
 
 | Id | Level | Requirement |
@@ -284,3 +296,15 @@ Not checked by session 7.5:
 
 - No model was called. Whether a real model follows the changed output contracts is NOT VERIFIED.
 - Mutation testing (REQ-113, SHOULD) was not run.
+
+Measured on 4 December 2026 by session 7.6, with Python through uv and mutmut 3:
+
+- Mutation testing (REQ-113) of `src/prompts_on_trial/checks/`, run against `tests/test_checks.py` and `tests/test_samples.py`: 1942 mutants, 1254 killed (64.6%), 650 survived, 38 with no test. No floor is set.
+- A script sorted the 650 survivors by the changed line: 435 change a line that calls `ok`, `fail` or `_not_applicable` (mostly message text, which no test reads); 215 change other logic.
+- A random sample of 30 survivors was read. Real gaps found include: the 450-word cap of TA-D10 and the four-option cap of TR-S1 are not tested at the boundary; a date parser that reads the year as the month survives.
+- `scripts/check_samples.py`: 59 samples (12 good, 47 planted bad), 33 of 34 checks fail at least one sample. TA-D11 is proved by unit tests.
+
+Not checked by session 7.6:
+
+- Most of the 215 logic survivors were not read. The 38 mutants with no test are in `split_sections`, `Result.__str__` and the `run_all` helpers.
+- No model was called.

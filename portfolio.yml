@@ -1,9 +1,9 @@
 name: prompts-on-trial
 pitch: Prompts treated as code: each ships with eval cases and checks proved able to fail.
 stack: [markdown, python, uv, pytest, inspect-ai]
-tests: 0
-release: none
-released_on: none
-demo_url: none
+tests: 277
+release: v1.0.0
+released_on: 2026-12-04
+demo_url: https://github.com/ampaduchris/prompts-on-trial/blob/main/docs/demo.cast
 repo_url: https://github.com/ampaduchris/prompts-on-trial
-example_pr_url: none
+example_pr_url: https://github.com/ampaduchris/prompts-on-trial/pull/15
