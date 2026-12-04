@@ -33,6 +33,8 @@ jobs:
         run: uv run --locked pytest -q --tb=short
       - name: Requirement traceability
         run: uv run --locked python scripts/trace.py
+      - name: README blocks (Verify it yourself)
+        run: uv run --locked python scripts/run_blocks.py README.md
       - name: Judge runner on the offline mock model, with canned judge replies
         run: |
           uv sync --locked --group evals
