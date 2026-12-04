@@ -19,3 +19,6 @@ Notes for 7.3: no model was run, by owner decision. CI gains a step that install
 Notes for 7.4: independent review, no code changed. 11 findings, 9 must-fix (issues 5 to 13). One GATE: REQ-021 against history H2 (finding F-01).
 
 Notes for 7.5: review 7.4 findings closed; no model was called. Mutation testing (REQ-113) was not run.
+| 2026-12-04 | 7.6 | Sonnet 5.5 | low (app session record) | 9 (from the timer hook start 17:26:20Z) | V1-V6 PASS | 7 | https://github.com/ampaduchris/prompts-on-trial/pull/16 |
+
+Notes for 7.6: release preparation; no model was called. mutmut added in a `mutation` dependency group, which CI does not install.
