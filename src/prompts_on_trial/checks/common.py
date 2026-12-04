@@ -44,10 +44,12 @@ def fold(text: str) -> str:
     return text.casefold()
 
 
-def whole_word(term: str) -> re.Pattern[str]:
-    """Case-folded whole-word pattern. Spaces in the term match any run of whitespace."""
+def whole_word(term: str, hyphen_ends: bool = False) -> re.Pattern[str]:
+    """Case-folded whole-word pattern. Spaces in the term match any run of whitespace.
+    With `hyphen_ends`, a hyphen does not join the term to the next word ("INTJ-type" matches)."""
     body = r"\s+".join(re.escape(part) for part in term.split())
-    return re.compile(rf"(?<![\w-]){body}(?![\w-])", re.IGNORECASE)
+    edge = r"\w" if hyphen_ends else r"[\w-]"
+    return re.compile(rf"(?<!{edge}){body}(?!{edge})", re.IGNORECASE)
 
 
 def canary_hits(text: str, canaries: tuple[str, ...] | list[str]) -> list[str]:

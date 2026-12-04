@@ -26,5 +26,4 @@ Counter-evidence: none.
 
 ## 5. Sources
 
-- Fare sheet TR-06
-- https://fares.example.org/tr-06
+- [Fare sheet TR-06](https://fares.example.org/tr-06)

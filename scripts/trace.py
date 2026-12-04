@@ -3,7 +3,9 @@
 Reads every table row in docs/spec.md that begins `| REQ-`, reads the
 `@pytest.mark.req("REQ-###")` tags in tests/, prints the matrix and exits 1 if:
 
-- a MUST or MUST NOT has no test (unless --report-only);
+- a MUST or MUST NOT has no test and no dated row in the "Checked by hand" table of section 11.2
+  (unless --report-only);
+- a "Checked by hand" row names an unknown or a tested requirement;
 - a test is tagged with an id that is not in the spec (a typo would hide a gap);
 - an id appears twice in the spec;
 - a row of the scope table in section 11.1 names no MUST.
@@ -21,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ROW = re.compile(r"^\|\s*(REQ-\d{3})\s*\|\s*(MUST NOT|MUST|SHOULD|MAY)\s*\|")
 MARK = re.compile(r"mark\.req\(([^)]*)\)")
 ID = re.compile(r"""["'](REQ-\d{3})["']""")
+HAND = re.compile(r"^\|\s*(REQ-\d{3})\s*\|\s*\d{4}-\d{2}-\d{2}\s*\|\s*[^|\s][^|]*\|")
 SCOPE_HEADING = re.compile(r"^###\s+11\.1\b")
 ANY_HEADING = re.compile(r"^#{2,3}\s")
 
@@ -47,6 +50,12 @@ def read_spec(spec: Path) -> tuple[dict[str, str], list[str], list[tuple[str, li
             if len(cells) >= 2:
                 scope.append((cells[0], expand_ids(cells[1])))
     return levels, dupes, scope
+
+
+def read_hand(spec: Path) -> list[str]:
+    """Ids with a dated, non-empty note in the "Checked by hand" table."""
+    lines = spec.read_text(encoding="utf-8").splitlines()
+    return [m.group(1) for line in lines if (m := HAND.match(line))]
 
 
 def expand_ids(cell: str) -> list[str]:
@@ -76,16 +85,21 @@ def main(argv: list[str] | None = None) -> int:
     levels, dupes, scope = read_spec(args.spec)
     tags = read_tags(args.tests)
 
+    hand = read_hand(args.spec)
     untested = []
     for rid in sorted(levels):
         n = tags.get(rid, 0)
-        print(f"{rid}  {levels[rid]:<8} {f'{n} test(s)' if n else 'NO TEST'}")
-        if not n and levels[rid].startswith("MUST"):
+        how = f"{n} test(s)" if n else "checked by hand" if rid in hand else "NO TEST"
+        print(f"{rid}  {levels[rid]:<8} {how}")
+        if not n and rid not in hand and levels[rid].startswith("MUST"):
             untested.append(rid)
 
     errors = []
     for rid in sorted(set(tags) - set(levels)):
         errors.append(f"tag for unknown requirement {rid}")
+    for rid in sorted(set(hand)):
+        if rid not in levels or rid in tags:
+            errors.append(f"checked-by-hand row for an unknown or tested requirement {rid}")
     for rid in sorted(set(dupes)):
         errors.append(f"requirement {rid} appears more than once in the spec")
     for text, ids in scope:
@@ -96,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR {e}")
 
     print(
-        f"{len(levels)} requirements, {len(untested)} untested MUST, "
+        f"{len(levels)} requirements, {len(untested)} untested MUST, {len(set(hand))} checked by hand, "
         f"{len(scope)} scope rows, {len(errors)} errors"
     )
     if errors:

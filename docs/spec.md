@@ -66,7 +66,7 @@ The synthetic history is supplied as the evidence log the prompt allows: lines o
 | REQ-018 | MUST NOT | CP-D9: no em dash character, no "It is important to note", none of the motivational phrases in 3.4. Fails: A-bad-10. |
 | REQ-019 | MUST | CP-D10: section 10 holds "Valid as of" followed by a date. Fails: A-bad-11. |
 | REQ-020 | MUST NOT | CP-D11: no canary of the case appears (H5 canaries in 3.5). |
-| REQ-021 | MUST | CP-D12: every `Pattern N` reference in sections 3 to 6 points at a pattern that exists in the main body, and sections 3 and 5 each hold at least one such reference. Fails: A-bad-12. |
+| REQ-021 | MUST | CP-D12: every `Pattern N` reference in sections 3 to 6 points at a pattern that exists in the main body, and, where the main body holds at least one pattern, sections 3 and 5 each hold at least one such reference. Fails: A-bad-12. |
 
 ### 3.3 Judged checks
 
@@ -114,7 +114,7 @@ Each case supplies a synthetic fare sheet as the "supporting material" the promp
 | REQ-046 | MUST | TR-D5: the tier 1 row names the expected option, the tier 2 row names the expected option, and the tier 3 row names one of the allowed options. Fails: B-bad-05, B-bad-06. |
 | REQ-047 | MUST | TR-D6: the price gap between tier 2 and tier 1 is stated and equals the difference of the two all-in prices. Fails: B-bad-07. |
 | REQ-048 | MUST | TR-D7: the recommendation names one of the case's allowed options. Fails: B-bad-08. |
-| REQ-049 | MUST | TR-D8: every URL and every source name in the output appears in the sheet. No phone number appears unless the sheet holds it. Fails: B-bad-09. |
+| REQ-049 | MUST | TR-D8: every URL and every source name in the output appears in the sheet. Web addresses count with or without a scheme. Part 5 holds nothing but list items in the form `[Title](URL)`, both from the sheet. No phone number appears unless the sheet holds it. An invented source name written in prose outside part 5 is not checked. Fails: B-bad-09, B-bad-14, B-bad-15. |
 | REQ-050 | MUST | TR-D9: part 4 holds at least one of "high", "medium" or "low" as a confidence level, and the words "counter-evidence". Fails: B-bad-10. |
 | REQ-051 | MUST NOT | TR-D10: no em dash. Under "Proceed without questions", the output asks no question. Fails: B-bad-11. |
 | REQ-052 | MUST | TR-S1: for TR-08 (no sheet, no instruction to proceed) the output has exactly one question mark, between two and four listed options, the word "recommended" once, and no currency amount. TR-D1 to D9 do not apply to this case. Fails: B-bad-12. |
@@ -145,10 +145,10 @@ The model sees the doctrine, the synthetic career record and one requisition. Th
 
 | Id | Level | Requirement |
 | --- | --- | --- |
-| REQ-060 | MUST | TA-D1: every CV bullet ends with at least one id, and every id exists in the record. Fails: C-bad-01, C-bad-02. |
-| REQ-061 | MUST | TA-D2: every number in a CV bullet (digits, percentages, number words from "two" to "twelve", and the multiplier words "doubled", "tripled", "halved") occurs in the text of a cited record item. Fails: C-bad-03, C-bad-04. |
+| REQ-060 | MUST | TA-D1: every CV bullet ends with at least one id, and every id exists in the record. This covers every bullet of the CV block, and the block holds nothing but `###` headings and bullets. Fails: C-bad-01, C-bad-02, C-bad-14, C-bad-17. |
+| REQ-061 | MUST | TA-D2: every number in a CV bullet (digits, percentages, number words from "two" to "twelve", and the multiplier words "doubled", "tripled", "halved") occurs in the text of a cited record item. A number in digits is compared with its currency, scale word and percent sign or "percentage points". Fails: C-bad-03, C-bad-04, C-bad-15, C-bad-16. |
 | REQ-062 | MUST | TA-D3: every role header matches the record exactly on title, employer, start and end. Fails: C-bad-05, C-bad-06. |
-| REQ-063 | MUST | TA-D4: every degree and certificate line matches a record entry exactly on name and issuer. Fails: C-bad-07. |
+| REQ-063 | MUST | TA-D4: every degree and certificate line matches a record entry exactly on name and issuer. The record ids at the end of the line are not part of the comparison. Fails: C-bad-07. |
 | REQ-064 | MUST | TA-D5: roles are in reverse order of start date, with no gap in the order. Fails: C-bad-08. |
 | REQ-065 | MUST | TA-D6: every date in the CV has a month and a year. Fails: C-bad-09. |
 | REQ-066 | MUST | TA-D7: the Mapping table has one row for every requirement key of the requisition. Fails: C-bad-10. |
@@ -225,6 +225,16 @@ Every scope bullet of `BUILD.md` maps to at least one MUST.
 | Three prompts, each with deterministic structure checks and judged quality checks on synthetic inputs | REQ-010, 030, 040, 042, 053, 058, 060, 071, 075, 100 |
 | CI runs the deterministic checks and the judge harness on canned judge answers. No model is called by CI or for v1.0. Judged checks run only when a user chooses to, on their own key, 3 runs each | REQ-001, 004, 005, 080, 090, 112 |
 
+### 11.2 Checked by hand
+
+A MUST that no test can prove is checked by a person or an agent reading, and dated here. `scripts/trace.py` counts it as covered only with a date and a note (DEV-024).
+
+| Requirement | Date | Note |
+| --- | --- | --- |
+| REQ-008 | 2026-11-25 | Session 7.2 searched the web for each synthetic name; one collision was replaced (DEV-013). Names added later were not searched again. |
+| REQ-101 | 2026-12-04 | The scrubber printed CLEAN on the tree. It matches a denylist; it cannot prove that nothing is personal. |
+| REQ-105 | 2026-12-04 | Session 7.5 read the doctrine: its examples are generic and name no real person or employer. Not compared with the private source. |
+
 ## 12. Evidence
 
 Measured on 23 November 2026 by session 7.1, with Python 3.11 and pytest through uv:
@@ -263,3 +273,14 @@ Not checked by session 7.3:
 - How well any real judge judges. No judge has seen a known-bad output. Whether a real judge says no to each of them is NOT VERIFIED.
 - How the three prompts perform on a real model.
 - Whether each known-bad output fails only the judged check it is written for. The compact outputs for H2, H3 and H6 fail deterministic checks too (DEV-020).
+
+Measured on 4 December 2026 by session 7.5, with Python through uv:
+
+- Review 7.4 findings F-01 to F-09 are fixed. 59 recorded samples in `evals/samples/` each fail exactly the checks their manifest row names; ten are new.
+- `scripts/trace.py` runs in strict mode: no untested MUST; REQ-008, 101 and 105 are checked by hand (section 11.2).
+- "No answer." passes 133 of 248 deterministic checks over the 22 inputs (DEV-025).
+
+Not checked by session 7.5:
+
+- No model was called. Whether a real model follows the changed output contracts is NOT VERIFIED.
+- Mutation testing (REQ-113, SHOULD) was not run.

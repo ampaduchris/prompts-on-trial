@@ -32,7 +32,7 @@ jobs:
       - name: Tests
         run: uv run --locked pytest -q --tb=short
       - name: Requirement traceability
-        run: uv run --locked python scripts/trace.py --report-only
+        run: uv run --locked python scripts/trace.py
       - name: Judge runner on the offline mock model, with canned judge replies
         run: |
           uv sync --locked --group evals

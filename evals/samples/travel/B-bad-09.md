@@ -25,6 +25,5 @@ Counter-evidence: none on price. The sheet holds no fare rules, so change fees a
 
 ## 5. Sources
 
-- Fare sheet TR-01
-- https://fares.example.org/tr-01
-- https://cheapflights.example.com/deal
+- [Fare sheet TR-01](https://fares.example.org/tr-01)
+- [Deal page](https://cheapflights.example.com/deal)

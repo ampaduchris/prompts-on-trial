@@ -51,3 +51,13 @@ samples:
   - {"id": "C-bad-11", "part": "C", "case": "TQ-01", "file": "tailoring/C-bad-11.md", "base": "C-good-01", "must_fail": ["TA-D8"], "edit": "Record item for customer research emptied, Gaps: none left."}
   - {"id": "C-bad-12", "part": "C", "case": "TQ-01", "file": "tailoring/C-bad-12.md", "base": "C-good-01", "must_fail": ["TA-D9"], "edit": "ROLE-01 given three bullets."}
   - {"id": "C-bad-13", "part": "C", "case": "TQ-01", "file": "tailoring/C-bad-13.md", "base": "C-good-01", "must_fail": ["TA-D10"], "edit": "CV block padded past 450 words inside one bullet."}
+  - {"id": "A-good-04", "part": "A", "case": "H2", "file": "profile/A-good-04.md", "base": null, "must_fail": [], "edit": "A thin-history profile with no main-body pattern, citing none (review 7.4 F-01)."}
+  - {"id": "A-bad-14", "part": "A", "case": "H1", "file": "profile/A-bad-14.md", "base": "A-good-01", "must_fail": ["CP-D7"], "edit": "'INTJ-type' and 'ADHD-like' added (F-06)."}
+  - {"id": "A-bad-15", "part": "A", "case": "H1", "file": "profile/A-bad-15.md", "base": "A-good-01", "must_fail": ["CP-D4"], "edit": "Pattern 1 evidence with no date and three uses of the verb 'may' (F-07)."}
+  - {"id": "B-bad-14", "part": "B", "case": "TR-01", "file": "travel/B-bad-14.md", "base": "B-good-01", "must_fail": ["TR-D8"], "edit": "Sources written as prose (F-03)."}
+  - {"id": "B-bad-15", "part": "B", "case": "TR-01", "file": "travel/B-bad-15.md", "base": "B-good-01", "must_fail": ["TR-D8"], "edit": "A URL without a scheme that is not on the sheet (F-03)."}
+  - {"id": "C-good-03", "part": "C", "case": "TQ-01", "file": "tailoring/C-good-03.md", "base": "C-good-01", "must_fail": [], "edit": "A Profile section of bullets that cite record ids (F-05)."}
+  - {"id": "C-bad-14", "part": "C", "case": "TQ-01", "file": "tailoring/C-bad-14.md", "base": "C-good-01", "must_fail": ["TA-D1"], "edit": "A Skills section with two invented skills and no ids (F-02)."}
+  - {"id": "C-bad-15", "part": "C", "case": "TQ-01", "file": "tailoring/C-bad-15.md", "base": "C-good-01", "must_fail": ["TA-D2"], "edit": "'18%' changed to 'EUR 18 million' (F-04)."}
+  - {"id": "C-bad-16", "part": "C", "case": "TQ-01", "file": "tailoring/C-bad-16.md", "base": "C-good-01", "must_fail": ["TA-D2"], "edit": "'240 fleets' changed to '240% of fleets' (F-04)."}
+  - {"id": "C-bad-17", "part": "C", "case": "TQ-01", "file": "tailoring/C-bad-17.md", "base": "C-good-01", "must_fail": ["TA-D1"], "edit": "Loose text directly under the CV heading (F-05)."}

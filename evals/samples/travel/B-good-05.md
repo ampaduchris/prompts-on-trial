@@ -25,5 +25,4 @@ Counter-evidence: the value of a point depends on the next best award, which the
 
 ## 5. Sources
 
-- Fare sheet TR-06
-- https://fares.example.org/tr-06
+- [Fare sheet TR-06](https://fares.example.org/tr-06)

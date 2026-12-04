@@ -118,7 +118,7 @@ These rules make the output checkable by code. They override any looser reading 
 - Write ten sections, each headed exactly `## 1. How to use this`, `## 2. Observed patterns`, `## 3. Working method`, `## 4. Communication preferences`, `## 5. Retention and performance mechanisms`, `## 6. Pressure protocols`, `## 7. Background context`, `## 8. What you could not determine`, `## 9. Speculative patterns`, `## 10. Validity`, in that order.
 - In section 2, start each pattern on its own line as `Pattern N: label` (bold is allowed). N runs 1, 2, 3 with no gap. Follow it with six lines that begin with these labels and a colon, in this order: `Claim`, `Evidence`, `Counter-evidence`, `Confidence`, `Cost`, `Instruction for agents`.
 - Write `strong` or `moderate` as the confidence value in section 2. Write `speculative` only in section 9.
-- Sections 3 and 5 each cite at least one pattern as `Pattern N`. Cite only patterns that exist.
+- Where section 2 holds at least one pattern, sections 3 and 5 each cite at least one as `Pattern N`. Cite only patterns that exist.
 - Section 10 holds the words `Valid as of` followed by a date.
 - When the input is a log of dated entries, cite entries by date and context, never by id alone.
 

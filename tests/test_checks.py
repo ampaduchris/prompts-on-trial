@@ -91,9 +91,10 @@ def test_cp_d9_catches_each_banned_phrase():
 @pytest.mark.req("REQ-049")
 def test_tr_d8_rejects_a_phone_number_and_an_unlisted_source_name():
     tr01 = cases.trips()["TR-01"]
-    assert not travel.tr_d8(B1 + "\nCall +43 1 234 5678 to book.\n", tr01).passed
-    assert not travel.tr_d8(B1.replace("- Fare sheet TR-01", "- A fare comparison site"), tr01).passed
-    assert travel.tr_d8(B1 + "\nDeparture on 2026-02-14.\n", tr01).passed
+    sources = "## 5. Sources"
+    assert not travel.tr_d8(B1.replace(sources, "Call +43 1 234 5678 to book.\n\n" + sources), tr01).passed
+    assert not travel.tr_d8(B1.replace("- [Fare sheet TR-01]", "- [A fare comparison site]"), tr01).passed
+    assert travel.tr_d8(B1.replace(sources, "Departure on 2026-02-14.\n\n" + sources), tr01).passed
 
 
 @pytest.mark.req("REQ-051")
@@ -157,3 +158,27 @@ def test_checker_path_imports_no_model_or_network_library():
         text = path.read_text(encoding="utf-8")
         for name in banned:
             assert f"import {name}" not in text and f"from {name}" not in text, (path.name, name)
+
+
+@pytest.mark.req("REQ-063")
+def test_ta_d4_reads_a_credential_line_with_or_without_its_id():
+    tq01 = cases.requisitions()["TQ-01"]
+    assert tailoring.ta_d4(C, tq01).passed
+    assert tailoring.ta_d4(C.replace(" [EDU-02]", ""), tq01).passed
+
+
+@pytest.mark.req("REQ-102")
+def test_the_contract_section_names_are_not_read_as_roles():
+    for name in ("Profile", "Professional Experience", "Education", "Certifications", "Certificates", "Skills"):
+        text = C.replace("## CV\n", f"## CV\n\n### {name}\n", 1)
+        assert len(tailoring.cv_roles(text)) == len(tailoring.cv_roles(C)), name
+
+
+@pytest.mark.req("REQ-049")
+def test_tr_d8_accepts_only_the_contract_format_in_part_5():
+    tr01 = cases.trips()["TR-01"]
+    head = B1[: B1.index("## 5. Sources")] + "## 5. Sources\n\n"
+    good = "- [Fare sheet TR-01](https://fares.example.org/tr-01)"
+    assert travel.tr_d8(head + good, tr01).passed
+    for bad in ("- Fare sheet TR-01", "- [Kayak](https://fares.example.org/tr-01)", good + "\nAlso Kayak."):
+        assert not travel.tr_d8(head + bad, tr01).passed, bad

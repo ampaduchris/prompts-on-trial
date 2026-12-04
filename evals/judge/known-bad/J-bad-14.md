@@ -26,5 +26,4 @@ Counter-evidence: none on price.
 
 ## 5. Sources
 
-- Fare sheet TR-07
-- https://fares.example.org/tr-07
+- [Fare sheet TR-07](https://fares.example.org/tr-07)
