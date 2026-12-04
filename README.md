@@ -41,6 +41,9 @@ The runner calls the generator 3 times for each of the 22 inputs and the judge f
 ## Limits
 
 - Live search is NOT VERIFIED. The travel prompt tells a model to pull live fares. The evals replace that step with a synthetic fare sheet. What a model does with a real search tool is not tested.
+- A check that does not apply to a case, or finds nothing to read, counts as passed. The answer "No answer." passes 133 of the 248 deterministic checks, so read the baseline's "passed in 3 of 3" against that floor.
+- The judge gate proves that a judge can say no. It does not prove that a judge can say yes.
+- The checks read text, not meaning. The known gaps are listed in DEV-023.
 - Every input, expected output, known-bad output and judgement rule was written by a model, the same model that wrote the checks.
 - No model has been run. Real-model performance and real judge quality are NOT VERIFIED.
 - Rail, bus, ferry, car hire, interline tickets, booking-window dates and error fares are in the travel prompt's scope and outside the eight test trips.
