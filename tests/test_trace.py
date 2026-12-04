@@ -28,3 +28,16 @@ def test_trace_fails_on_an_untested_must_in_strict_mode(root, tmp_path):
     )
     assert out.returncode == 1
     assert "NO TEST" in out.stdout
+
+
+@pytest.mark.req("REQ-110")
+@pytest.mark.parametrize("row,code", [("| REQ-001 | 2026-12-04 | read it |", 0), ("| REQ-001 | 2026-12-04 | |", 1)])
+def test_trace_counts_a_hand_check_only_with_a_date_and_a_note(root, tmp_path, row, code):
+    spec = tmp_path / "spec.md"
+    spec.write_text(f"| REQ-001 | MUST | x |\n\n### 11.1 Scope\n\n| a | REQ-001 |\n\n### 11.2 Hand\n\n{row}\n", encoding="utf-8")
+    (tmp_path / "t").mkdir()
+    out = subprocess.run(
+        [sys.executable, str(root / "scripts" / "trace.py"), "--spec", str(spec), "--tests", str(tmp_path / "t")],
+        capture_output=True, text=True, check=False,
+    )
+    assert out.returncode == code, out.stdout
