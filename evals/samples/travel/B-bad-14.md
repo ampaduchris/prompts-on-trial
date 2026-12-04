@@ -25,4 +25,4 @@ Counter-evidence: none on price. The sheet holds no fare rules, so change fees a
 
 ## 5. Sources
 
-Skyscanner, Kayak and www.kayak.com
+Two comparison sites and www.example.net

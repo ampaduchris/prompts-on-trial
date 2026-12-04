@@ -23,7 +23,7 @@ Trigger: the OPT-A all-in price. Threshold: EUR 195 or lower, the tier 2 price. 
 Confidence: high. Every price comes from fare sheet TR-01 and every all-in figure is the sum of its components.
 Counter-evidence: none on price. The sheet holds no fare rules, so change fees are not compared.
 
-Compare on www.kayak.com first.
+Compare on www.example.net first.
 
 ## 5. Sources
 
