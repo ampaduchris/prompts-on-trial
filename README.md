@@ -18,9 +18,11 @@ Claude Code wrote this code under my direction. I approved and merged every pull
 
 ## Demo
 
-[A terminal recording of under a minute](docs/demo.cast) (asciicast format; play it with `asciinema play docs/demo.cast`). It shows the one-line edit that turns a good CV into a planted-bad one: a number is changed. It runs the checks on both, and only the number check fails. It prints the requirement summary and runs the judge rules on canned answers. No model is called.
+![A terminal recording: one number is changed in a good CV, and only the number check fails.](docs/demo.gif)
 
-`scripts/make_demo.py` makes the recording. It runs the real commands and writes their real output.
+The same recording is kept as text in [docs/demo.cast](docs/demo.cast). It shows the one-line edit that turns a good CV into a planted-bad one: a number is changed. It runs the checks on both, and only the number check fails. It prints the requirement summary and runs the judge rules on canned answers. No model is called.
+
+`scripts/make_demo.py` makes the recording. It runs the real commands and writes their real output. `scripts/cast_to_gif.py` draws it as the picture above.
 
 ## Install
 
